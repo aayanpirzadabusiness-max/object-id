@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Live Object ID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a vehicle-mounted scanner HUD, terse and technical, like the reels it copies.
+   IDEA: the camera view is the whole page; everything else is a thin instrument layer on top.
+   PICTURE: live video with bracketed boxes and tag labels drawn on a canvas.
+   COLOUR and TYPE: near-black glass panels, white ink, one colour per object family, red for record. JetBrains Mono.
+   LAYOUT: full-bleed video, status strip top, control dock bottom, settings as a bottom sheet. */
+:root{color-scheme:dark;--bg:#07090b;--glass:rgba(8,11,14,.72);--line:rgba(255,255,255,.16);--ink:#f3f5f7;--dim:#9aa4ad;--rec:#ff3b30;--veh:#38d6ff;--road:#ffc233;--place:#ff7a45;--ppl:#7dff8a;--nat:#9be564;--misc:#d7a9ff;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;background:#000}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage video{object-fit:cover}
+#hud{pointer-events:none}
+</style>
+<div id="stage">
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="hud"></canvas>
+</div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:calc(var(--st) + 8px) 12px 18px;background:linear-gradient(#000c,#0000);font-size:11px;line-height:1.5;pointer-events:none;display:flex;justify-content:space-between;gap:10px;text-shadow:0 1px 2px #000}
+#top b{font-weight:800;font-size:12px}
+.rec{color:var(--rec)}
+.rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rec);margin-right:5px;vertical-align:1px;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#counts{text-align:right;white-space:pre}
+</style>
+<div id="top" hidden>
+  <div><b>OBJECT ID // LIVE</b><br><span id="clock">--:--:--</span><br><span id="perf">LOADING</span></div>
+  <div id="counts"></div>
+</div>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;padding:14px 12px calc(var(--sb) + 14px);display:flex;gap:10px;justify-content:center;background:linear-gradient(#0000,#000b)}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:14px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--veh);outline-offset:2px}
+.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn[aria-pressed=true]{border-color:var(--rec);color:var(--rec)}
+</style>
+<div id="dock" hidden>
+  <button class="btn" id="bPause" aria-pressed="false">Pause</button>
+  <button class="btn" id="bSrc">Video file</button>
+  <button class="btn" id="bSet">Settings</button>
+</div>
+
+<style>
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 24px) 20px calc(var(--sb) + 24px);background:radial-gradient(120% 70% at 50% 0%,#14202a,#07090b 70%);overflow:auto}
+#intro .card{width:min(100%,460px)}
+#intro h1{font-size:34px;line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+#intro p{color:var(--dim);margin:0 0 14px;font-size:14px}
+.demo{position:relative;height:170px;margin:18px 0 22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#1b2733,#0b1016 60%,#151a1f)}
+.demo svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 160px}
+.note{font-size:12px;margin-top:16px;color:var(--dim);border-left:2px solid var(--rec);padding-left:10px}
+#load{margin-top:18px;font-size:12px;color:var(--dim)}
+#bar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;margin-top:6px}
+#bar i{display:block;height:100%;width:0;background:var(--veh);transition:width .2s}
+#err{color:#ff8a80;font-size:13px;margin-top:12px;white-space:pre-wrap}
+</style>
+<div id="intro">
+  <div class="card">
+    <h1>Live object ID</h1>
+    <p>Point your camera at the street. Street lights, cars, road signs, petrol stations and more get boxed and labelled as they appear.</p>
+    <div class="demo" aria-hidden="true">
+      <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
+        <rect x="0" y="118" width="400" height="52" fill="#1e252c"/>
+        <rect x="52" y="30" width="6" height="92" fill="#3a4550"/><rect x="40" y="26" width="26" height="8" rx="3" fill="#56636f"/><circle cx="53" cy="36" r="10" fill="#ffd27a" opacity=".35"/>
+        <rect x="250" y="52" width="120" height="66" fill="#2a333c"/><rect x="242" y="44" width="136" height="12" fill="#ff7a45" opacity=".85"/>
+        <rect x="140" y="92" width="88" height="32" rx="9" fill="#5b6977"/><rect x="152" y="80" width="58" height="20" rx="7" fill="#6e7d8b"/><circle cx="158" cy="124" r="8" fill="#111"/><circle cx="210" cy="124" r="8" fill="#111"/>
+        <g fill="none" stroke-width="2"><path d="M34 20h8M34 20v8M76 20h-8M76 20v8M34 128h8M34 128v-8M76 128h-8M76 128v-8" stroke="#ffc233"/>
+        <path d="M134 74h8M134 74v8M234 74h-8M234 74v8M134 134h8M134 134v-8M234 134h-8M234 134v-8" stroke="#38d6ff"/>
+        <path d="M236 38h8M236 38v8M384 38h-8M384 38v8M236 122h8M236 122v-8M384 122h-8M384 122v-8" stroke="#ff7a45"/></g>
+        <g font-family="JetBrains Mono,monospace" font-size="9" font-weight="800"><rect x="34" y="6" width="84" height="13" fill="#ffc233"/><text x="37" y="16" fill="#000">STREET LIGHT</text>
+        <rect x="134" y="60" width="30" height="13" fill="#38d6ff"/><text x="137" y="70" fill="#000">CAR</text>
+        <rect x="236" y="24" width="96" height="13" fill="#ff7a45"/><text x="239" y="34" fill="#000">PETROL STATION</text></g>
+      </svg>
+    </div>
+    <div class="row">
+      <button class="btn main" id="bCam">Start camera</button>
+      <button class="btn" id="bFile">Open a video or photo</button>
+    </div>
+    <input type="file" id="file" accept="video/*,image/*" hidden>
+    <div id="load" hidden>Loading model <span id="loadTxt"></span><div id="bar"><i></i></div></div>
+    <div id="err" role="alert"></div>
+    <p class="note">Everything runs on this phone and nothing is uploaded. If you use it in a car, put the phone in a fixed mount and never hold it while driving.</p>
+  </div>
+</div>
+
+<style>
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#0c1014f2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(var(--sb) + 18px);transform:translateY(105%);transition:transform .25s ease}
+#sheet.open{transform:none}
+#sheet h2{font-size:16px;margin:0;font-weight:800}
+.sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.lbl{font-size:12px;color:var(--dim);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#ffffff08;font-size:12px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:none;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#000;font-weight:800}
+input[type=range]{width:100%;accent-color:var(--veh);height:32px}
+.sl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+</style>
+<div id="sheet" role="dialog" aria-label="Settings">
+  <div class="sh-head"><h2>Settings</h2><button class="btn" id="bClose">Done</button></div>
+  <div class="lbl">What to look for</div>
+  <div class="chips" id="chips"></div>
+  <div class="lbl">Detail (higher is sharper but slower)</div>
+  <div class="seg" id="seg"><button data-s="320">Fast</button><button data-s="416">Balanced</button><button data-s="512">Sharp</button><button data-s="640">Max</button></div>
+  <div class="lbl">Sensitivity</div>
+  <input type="range" id="sens" min="0.12" max="0.6" step="0.01">
+  <div class="sl"><span>More boxes</span><span id="sensV"></span><span>Only sure ones</span></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
