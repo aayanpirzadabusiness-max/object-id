@@ -17,6 +17,12 @@ const GENDER = {url: HF('onnx-community/fairface_gender_image_detection-ONNX', '
 const ORT_VER = '1.31.1';
 const ORT_SOURCES = [`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`];
 const O365_NAMES = 'Person|Sneakers|Chair|Other Shoes|Hat|Car|Lamp|Glasses|Bottle|Desk|Cup|Street Lights|Cabinet/shelf|Handbag/Satchel|Bracelet|Plate|Picture/Frame|Helmet|Book|Gloves|Storage box|Boat|Leather Shoes|Flower|Bench|Potted Plant|Bowl/Basin|Flag|Pillow|Boots|Vase|Microphone|Necklace|Ring|SUV|Wine Glass|Belt|Monitor/TV|Backpack|Umbrella|Traffic Light|Speaker|Watch|Tie|Trash bin Can|Slippers|Bicycle|Stool|Barrel/bucket|Van|Couch|Sandals|Basket|Drum|Pen/Pencil|Bus|Wild Bird|High Heels|Motorcycle|Guitar|Carpet|Cell Phone|Bread|Camera|Canned|Truck|Traffic cone|Cymbal|Lifesaver|Towel|Stuffed Toy|Candle|Sailboat|Laptop|Awning|Bed|Faucet|Tent|Horse|Mirror|Power outlet|Sink|Apple|Air Conditioner|Knife|Hockey Stick|Paddle|Pickup Truck|Fork|Traffic Sign|Balloon|Tripod|Dog|Spoon|Clock|Pot|Cow|Cake|Dining Table|Sheep|Hanger|Blackboard/Whiteboard|Napkin|Other Fish|Orange/Tangerine|Toiletry|Keyboard|Tomato|Lantern|Machinery Vehicle|Fan|Green Vegetables|Banana|Baseball Glove|Airplane|Mouse|Train|Pumpkin|Soccer|Skiboard|Luggage|Nightstand|Tea pot|Telephone|Trolley|Head Phone|Sports Car|Stop Sign|Dessert|Scooter|Stroller|Crane|Remote|Refrigerator|Oven|Lemon|Duck|Baseball Bat|Surveillance Camera|Cat|Jug|Broccoli|Piano|Pizza|Elephant|Skateboard|Surfboard|Gun|Skating and Skiing shoes|Gas stove|Donut|Bow Tie|Carrot|Toilet|Kite|Strawberry|Other Balls|Shovel|Pepper|Computer Box|Toilet Paper|Cleaning Products|Chopsticks|Microwave|Pigeon|Baseball|Cutting/chopping Board|Coffee Table|Side Table|Scissors|Marker|Pie|Ladder|Snowboard|Cookies|Radiator|Fire Hydrant|Basketball|Zebra|Grape|Giraffe|Potato|Sausage|Tricycle|Violin|Egg|Fire Extinguisher|Candy|Fire Truck|Billiards|Converter|Bathtub|Wheelchair|Golf Club|Briefcase|Cucumber|Cigar/Cigarette|Paint Brush|Pear|Heavy Truck|Hamburger|Extractor|Extension Cord|Tong|Tennis Racket|Folder|American Football|earphone|Mask|Kettle|Tennis|Ship|Swing|Coffee Machine|Slide|Carriage|Onion|Green beans|Projector|Frisbee|Washing Machine/Drying Machine|Chicken|Printer|Watermelon|Saxophone|Tissue|Toothbrush|Ice cream|Hot-air balloon|Cello|French Fries|Scale|Trophy|Cabbage|Hot dog|Blender|Peach|Rice|Wallet/Purse|Volleyball|Deer|Goose|Tape|Tablet|Cosmetics|Trumpet|Pineapple|Golf Ball|Ambulance|Parking meter|Mango|Key|Hurdle|Fishing Rod|Medal|Flute|Brush|Penguin|Megaphone|Corn|Lettuce|Garlic|Swan|Helicopter|Green Onion|Sandwich|Nuts|Speed Limit Sign|Induction Cooker|Broom|Trombone|Plum|Rickshaw|Goldfish|Kiwi fruit|Router/modem|Poker Card|Toaster|Shrimp|Sushi|Cheese|Notepaper|Cherry|Pliers|CD|Pasta|Hammer|Cue|Avocado|Hamimelon|Flask|Mushroom|Screwdriver|Soap|Recorder|Bear|Eggplant|Board Eraser|Coconut|Tape Measure/Ruler|Pig|Showerhead|Globe|Chips|Steak|Crosswalk Sign|Stapler|Camel|Formula 1|Pomegranate|Dishwasher|Crab|Hoverboard|Meat ball|Rice Cooker|Tuba|Calculator|Papaya|Antelope|Parrot|Seal|Butterfly|Dumbbell|Donkey|Lion|Urinal|Dolphin|Electric Drill|Hair Dryer|Egg tart|Jellyfish|Treadmill|Lighter|Grapefruit|Game board|Mop|Radish|Baozi|Target|French|Spring Rolls|Monkey|Rabbit|Pencil Case|Yak|Red Cabbage|Binoculars|Asparagus|Barbell|Scallop|Noddles|Comb|Dumpling|Oyster|Table Tennis paddle|Cosmetics Brush/Eyeliner Pencil|Chainsaw|Eraser|Lobster|Durian|Okra|Lipstick|Cosmetics Mirror|Curling|Table Tennis'.split('|'); // extra detector's class order
+// WebGL engine (TensorFlow.js): Safari's reliable graphics path, used when WebGPU is missing or wrong.
+// The same models, converted; files live next to this page: yn = YOLO26-N, ys = YOLO26-S, ye = extra objects.
+const TFJS_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+const TF_TAG = {n: 'yn', s: 'ys'}, TFV = 'v4';
+// Reference outputs on a fixed test pattern, used to check the phone's WebGL gives the right numbers.
+const TF_FP = {"yn":{"i":[0,211,422,633,844,1055,1266,1477,1688,1899,2110,2321,2532,2743,2954,3165,3376,3587,3798,4009,4220,4431,4642,4853,5064,5275,5486,5697,5908,6119,6330,6541,6752,6963,7174,7385,7596,7807,8018,8229],"v":[-11.875,-13.588,-10.947,-15.286,-13.849,-13.605,-15.32,-14.803,-12.517,-15.675,-13.421,-14.558,-15.629,-15.194,-15.374,-16.01,-12.705,-14.437,-14.453,-14.464,-13.787,-15.073,-12.778,-15.203,-15.386,-13.346,-16.186,-15.363,-14.711,-13.498,-13.169,-12.568,-12.069,-9.95,-11.228,-10.593,-15.808,-13.909,-10.329,-14.482],"bi":[8110,8157,8106,8160,8112,8102,8099,8199],"b":[[38.6,0.8,602.5,465.7],[436.3,6.8,638.8,522.7],[4.6,1.9,507.9,414.9],[0.3,44.4,60.7,426.7],[34.6,0.5,622.8,456.4],[1.8,2.1,213.7,355.5],[567.5,2.5,639.8,326.3],[575.0,65.7,639.8,509.5]]},"ys":{"i":[0,211,422,633,844,1055,1266,1477,1688,1899,2110,2321,2532,2743,2954,3165,3376,3587,3798,4009,4220,4431,4642,4853,5064,5275,5486,5697,5908,6119,6330,6541,6752,6963,7174,7385,7596,7807,8018,8229],"v":[-12.882,-14.521,-15.283,-13.04,-15.916,-17.073,-13.716,-13.912,-18.931,-16.29,-15.759,-17.876,-15.267,-17.413,-21.464,-17.189,-18.476,-17.736,-12.893,-19.006,-15.652,-14.534,-8.577,-15.846,-12.836,-17.078,-16.243,-13.4,-18.155,-18.136,-14.248,-13.458,-11.858,-10.061,-15.884,-12.242,-16.664,-14.738,-8.472,-14.589],"bi":[8160,7920,8320,8020,8240,8149,7120,8081],"b":[[0.3,34.9,32.9,607.4],[0.4,580.6,32.2,639.7],[0.4,422.4,32.5,637.9],[0.4,1.7,32.3,122.9],[0.5,249.6,32.3,604.7],[24.3,0.2,616.2,626.9],[0.2,257.8,32.2,320.3],[1.1,3.2,63.7,291.0]]}};
 const S = 640; // both detectors take a 640x640 letterboxed frame
 
 const GROUPS = {
@@ -88,7 +94,7 @@ const colorOf = g => (GROUPS[g] || GROUPS.street).c;
 const title = s => s.toLowerCase().replace(/^./, m => m.toUpperCase());
 
 let ort = null, det = null, extra = null, gender = null, backend = '', whyCpu = '';
-let modelKey = 'n', extraIdx = [], extraLab = [], cocoMask = [], swapping = false;
+let useTf = false, tfReason = '', slowSwitched = false, modelKey = 'n', extraIdx = [], extraLab = [], cocoMask = [], swapping = false;
 let source = null; // {kind:'camera'|'video'|'image', el}
 let running = false, paused = false, busy = false, stream = null;
 let tracks = [], nextId = {}, lastInfer = 0, fpsEMA = 0, msEMA = 0, xmsEMA = 0, gmsEMA = 0, lastExtra = -1e9, lastGender = 0, cycles = 0;
@@ -149,12 +155,13 @@ async function gpuCheck() {
   if (gpuOk !== null) return gpuOk;
   const forced = qs.get('ep');
   if (forced === 'wasm') { whyCpu = 'CPU (forced)'; return gpuOk = false; }
+  if (forced !== 'webgpu' && store.get('gpubad', null)) { whyCpu = store.get('gpubad', ''); return gpuOk = false; }
   if (!navigator.gpu) { whyCpu = 'NO WEBGPU IN THIS BROWSER'; return gpuOk = false; }
   try {
     const a = await navigator.gpu.requestAdapter();
     if (!a) { whyCpu = 'GPU UNAVAILABLE'; return gpuOk = false; }
     const info = a.info || {};
-    if (forced !== 'webgpu' && (a.isFallbackAdapter || info.isFallbackAdapter || /swiftshader|llvmpipe|software/i.test(`${info.architecture} ${info.description} ${info.vendor}`))) { whyCpu = 'SOFTWARE GPU ONLY'; return gpuOk = false; }
+    if (forced !== 'webgpu' && !qs.has('gputest') && (a.isFallbackAdapter || info.isFallbackAdapter || /swiftshader|llvmpipe|software/i.test(`${info.architecture} ${info.description} ${info.vendor}`))) { whyCpu = 'SOFTWARE GPU ONLY'; return gpuOk = false; }
     return gpuOk = true;
   } catch (e) { whyCpu = 'GPU CHECK FAILED'; return gpuOk = false; }
 }
@@ -169,11 +176,66 @@ async function makeSession(bytes, preferGpu) {
   }
   throw lastErr;
 }
+async function verifyGpu(gs, bytes) {
+  const x = new Float32Array(3 * S * S);
+  for (let c = 0; c < 3; c++) for (let y = 0; y < S; y++) for (let i = 0; i < S; i++)
+    x[c * S * S + y * S + i] = 0.5 + 0.25 * Math.sin(i * 0.05 + c) * Math.cos(y * 0.037 - c) + 0.2 * ((i >> 5 ^ y >> 5) & 1);
+  const t0 = performance.now();
+  const g = await gs.run({pixel_values: new ort.Tensor('float32', x.slice(), [1, 3, S, S])});
+  const gms = performance.now() - t0;
+  const cs = await ort.InferenceSession.create(bytes, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'});
+  try {
+    const c = await cs.run({pixel_values: new ort.Tensor('float32', x.slice(), [1, 3, S, S])});
+    const A = g.logits.data, B = c.logits.data; let d = 0;
+    for (let i = 0; i < A.length; i++) { const v = Math.abs(A[i] - B[i]); if (!(v <= d)) d = v; } // NaN counts as a failure
+    const P = g.pred_boxes.data, Q = c.pred_boxes.data; let db = 0;
+    for (let i = 0; i < P.length; i++) { const v = Math.abs(P[i] - Q[i]); if (!(v <= db)) db = v; }
+    console.log('GPU check: logit diff', d, 'box diff', db, 'gpu ms', gms);
+    const ok = d < 1.0 && db < 0.02 && !qs.has('failgpu'); // failgpu: test hook
+    return {ok, why: Number.isFinite(d) ? `DIFF ${d.toFixed(1)}` : 'NAN'};
+  } finally { try { await cs.release(); } catch {} }
+}
+async function webglReady() {
+  const forced = qs.get('ep');
+  if (forced === 'wasm' || (forced !== 'webgl' && store.get('webglbad', null))) { if (store.get('webglbad', null)) tfReason = store.get('webglbad', ''); return false; }
+  try {
+    if (!window.tf) await loadScript(TFJS_URL);
+    if (!(await tf.setBackend('webgl'))) throw new Error('no webgl');
+    await tf.ready();
+    return true;
+  } catch (e) { console.warn('WebGL engine unavailable', e); tfReason = 'NO WEBGL'; return false; }
+}
+async function loadTfModel(tag, onP) {
+  const key = `indexeddb://oid-${TFV}-${tag}`;
+  try { return await tf.loadGraphModel(key); } catch {}
+  const m = await tf.loadGraphModel(`${tag}.json?${TFV}`, {onProgress: onP});
+  try { await m.save(key); } catch (e) { console.warn('could not cache model', e); }
+  return m;
+}
+const tfPick = (outs, dims) => outs.find(t => t.shape.length === dims.length && t.shape.every((v, i) => v === dims[i]));
+async function verifyTf(model, tag) {
+  const f = TF_FP[tag]; if (!f) return {ok: true};
+  const x = new Float32Array(S * S * 3);
+  for (let y = 0; y < S; y++) for (let i = 0; i < S; i++) for (let c = 0; c < 3; c++)
+    x[(y * S + i) * 3 + c] = 0.5 + 0.25 * Math.sin(i * 0.05 + c) * Math.cos(y * 0.037 - c) + 0.2 * (((i >> 5) ^ (y >> 5)) & 1);
+  const xt = tf.tensor4d(x, [1, S, S, 3]);
+  const outs = model.execute(xt); xt.dispose();
+  const arr = Array.isArray(outs) ? outs : [outs];
+  const lg = tfPick(arr, [1, 80, 8400]), bx = tfPick(arr, [1, 8400, 4]);
+  const L = await lg.data(), B = await bx.data(); arr.forEach(t => t.dispose());
+  let sum = 0, mx = 0;
+  f.i.forEach((a, k) => { let m = -1e9; for (let c = 0; c < 80; c++) m = Math.max(m, L[c * 8400 + a]); const d = Math.abs(m - f.v[k]); sum += d; mx = d > mx || !(d === d) ? (d === d ? d : 1e9) : mx; });
+  let bmx = 0;
+  f.bi.forEach((a, k) => { for (let j = 0; j < 4; j++) { const d = Math.abs(B[a * 4 + j] - f.b[k][j]); bmx = d > bmx || !(d === d) ? (d === d ? d : 1e9) : bmx; } });
+  const mean = sum / f.i.length;
+  console.log('WebGL check', tag, 'mean', mean, 'max', mx, 'box', bmx);
+  return {ok: mean < 0.6 && mx < 3 && bmx < 8 && !qs.has('failgl'), why: `DIFF ${mean.toFixed(1)}/${bmx.toFixed(0)}PX`};
+}
 function wantModel() {
   if (qs.get('model') in MODELS) return qs.get('model');
   if (settings.quality === 'fast') return 'n';
   if (settings.quality === 'accurate') return 's';
-  return gpuOk ? 's' : 'n';
+  return (gpuOk || useTf) && !slowSwitched ? 's' : 'n';
 }
 function setLoad(p, txt) { $('bar').firstElementChild.style.width = (p * 100).toFixed(1) + '%'; $('loadTxt').textContent = txt; }
 let loading = null;
@@ -185,6 +247,7 @@ function ensureModel() {
     await gpuCheck();
     // On CPU, run the AI in a background worker so the picture and boxes stay smooth.
     if (!gpuOk && !qs.has('noproxy') && !store.get('safe', false)) ort.env.wasm.proxy = true;
+    if (!gpuOk) useTf = await webglReady();
     await loadDetector(wantModel());
     setLoad(1, 'ready');
   })().catch(e => {
@@ -198,15 +261,102 @@ function ensureModel() {
   return loading;
 }
 async function loadDetector(key) {
+  if (useTf) {
+    try { return await loadTfDetector(key); } catch (e) {
+      console.warn('WebGL engine failed, using CPU', e);
+      useTf = false; tfReason = 'WEBGL FAILED, USING CPU'; store.set('webglbad', tfReason);
+      setLoad(0, 'using the CPU instead…');
+    }
+  }
   const m = MODELS[key];
   const bytes = await fetchCached(m.url, m.bytes, (p, b) => setLoad(p, `${(b / 1e6).toFixed(1)} / ${(m.bytes / 1e6).toFixed(0)} MB`));
   setLoad(1, 'starting engine…');
   const s = await makeSession(bytes, true);
+  if (s.ep === 'webgpu' && qs.get('ep') !== 'webgpu' && !store.get('gpugood.' + key, false)) {
+    // Some phones' WebGPU (e.g. Safari's experimental switch) returns wrong numbers. Check once against the CPU.
+    setLoad(1, 'checking the graphics chip…');
+    const v = await verifyGpu(s, bytes);
+    if (!v.ok) {
+      store.set('gpubad', `GPU GAVE WRONG RESULTS (${v.why}), USING CPU`);
+      try { await s.release(); } catch {}
+      setLoad(1, 'graphics chip unreliable, switching to CPU…');
+      setTimeout(() => location.reload(), 600);
+      await new Promise(() => {}); // wait for the reload
+    }
+    store.set('gpugood.' + key, true);
+  }
   swapping = true; while (busy) await new Promise(r => setTimeout(r, 20));
   const old = det; det = s; swapping = false; modelKey = key; backend = s.ep.toUpperCase(); msEMA = 0; gpuRuns = 0;
   if (s.ep === 'wasm' && !whyCpu) whyCpu = 'CPU';
   try { await old?.release?.(); } catch {}
   imageDirty = true;
+}
+async function loadTfDetector(key) {
+  const tag = TF_TAG[key];
+  const model = await loadTfModel(tag, p => setLoad(p, `${Math.round(p * 100)}%`));
+  setLoad(1, 'warming up the graphics chip…');
+  if (qs.get('ep') !== 'webgl' && !store.get('webglgood.' + tag, false)) {
+    const v = await verifyTf(model, tag);
+    if (!v.ok) {
+      store.set('webglbad', `WEBGL GAVE WRONG RESULTS (${v.why}), USING CPU`);
+      model.dispose(); setLoad(1, 'graphics unreliable, switching to CPU…');
+      setTimeout(() => location.reload(), 600); await new Promise(() => {});
+    }
+    store.set('webglgood.' + tag, true);
+  } else { // first run compiles the shaders
+    const z = tf.zeros([1, S, S, 3]); const o = model.execute(z); z.dispose(); await Promise.all([].concat(o).map(t => t.data())); [].concat(o).forEach(t => t.dispose());
+  }
+  swapping = true; while (busy) await new Promise(r => setTimeout(r, 20));
+  const old = det; det = {tf: model, ep: 'webgl', release: async () => model.dispose()}; swapping = false;
+  modelKey = key; backend = 'WEBGL'; msEMA = 0; gpuRuns = 0; whyCpu = '';
+  try { await old?.release?.(); } catch {}
+  imageDirty = true;
+}
+async function runMainTF(g) {
+  const t0 = performance.now();
+  const mask = tf.tensor3d(cocoMask.map(on => on ? 0 : -1e4), [1, 80, 1]);
+  const [mv, am, bx] = tf.tidy(() => {
+    const x = tf.browser.fromPixels(pre).toFloat().div(255).expandDims(0);
+    const arr = [].concat(det.tf.execute(x));
+    const lg = tfPick(arr, [1, 80, 8400]).add(mask), b = tfPick(arr, [1, 8400, 4]);
+    return [lg.max(1), lg.argMax(1), b];
+  });
+  mask.dispose();
+  const [M, A, B] = await Promise.all([mv.data(), am.data(), bx.data()]);
+  mv.dispose(); am.dispose(); bx.dispose();
+  const ms = performance.now() - t0; msEMA = msEMA ? msEMA * .8 + ms * .2 : ms;
+  if (settings.quality === 'auto' && modelKey === 's' && ++gpuRuns >= 8 && msEMA > 450 && !slowSwitched && !qs.has('model')) { slowSwitched = true; setTimeout(() => loadDetector('n'), 0); }
+  const thr = Math.min(0.9, Math.max(0.05, MODELS[modelKey].thr + thrShift())), lthr = Math.log(thr / (1 - thr));
+  const dets = [];
+  for (let a = 0; a < 8400; a++) {
+    if (M[a] < lthr) continue;
+    const c = A[a];
+    const box = toSrc(g, B[a * 4], B[a * 4 + 1], B[a * 4 + 2], B[a * 4 + 3]);
+    if (box[2] - box[0] < 2 || box[3] - box[1] < 2) continue;
+    dets.push({box, score: 1 / (1 + Math.exp(-M[a])), label: COCO[c][0], group: COCO[c][1], src: 'p'});
+  }
+  return nms(dets, 0.6);
+}
+async function runExtraTF(g) {
+  const t0 = performance.now();
+  const [mv, am, bx] = tf.tidy(() => {
+    const x = tf.browser.fromPixels(pre).toFloat().div(255).expandDims(0);
+    const o = [].concat(extra.tf.execute(x))[0];
+    const sc = tf.gather(o, tf.tensor1d(extraIdx.map(i => i + 4), 'int32'), 1);
+    return [sc.max(1), sc.argMax(1), o.slice([0, 0, 0], [1, 4, 8400])];
+  });
+  const [M, A, B] = await Promise.all([mv.data(), am.data(), bx.data()]);
+  mv.dispose(); am.dispose(); bx.dispose();
+  const ms = performance.now() - t0; xmsEMA = xmsEMA ? xmsEMA * .7 + ms * .3 : ms;
+  const thr = Math.min(0.9, Math.max(0.1, EXTRA.thr + thrShift())), dets = [];
+  for (let a = 0; a < 8400; a++) {
+    if (M[a] < thr) continue;
+    const cx = B[a], cy = B[8400 + a], bw = B[16800 + a], bh = B[25200 + a];
+    const box = toSrc(g, cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2);
+    if ((box[2] - box[0]) * (box[3] - box[1]) > 0.8 * g.w * g.h) continue;
+    dets.push({box, score: M[a], label: extraLab[A[a]].label, group: extraLab[A[a]].group, src: 'x'});
+  }
+  return nms(dets, 0.5).slice(0, 40);
 }
 let extrasLoading = null;
 function loadExtras() {
@@ -214,9 +364,14 @@ function loadExtras() {
   extrasLoading = (async () => {
     if (settings.extras && !extra) {
       status = 'DOWNLOADING EXTRA OBJECTS';
-      const b = await fetchCached(EXTRA.url, EXTRA.bytes, (p) => { status = `EXTRA OBJECTS ${Math.round(p * 100)}%`; });
-      status = 'STARTING EXTRA OBJECTS';
-      extra = await makeSession(b, gpuOk);
+      if (useTf) {
+        const m = await loadTfModel('ye', p => { status = `EXTRA OBJECTS ${Math.round(p * 100)}%`; });
+        extra = {tf: m, ep: 'webgl'};
+      } else {
+        const b = await fetchCached(EXTRA.url, EXTRA.bytes, (p) => { status = `EXTRA OBJECTS ${Math.round(p * 100)}%`; });
+        status = 'STARTING EXTRA OBJECTS';
+        extra = await makeSession(b, gpuOk);
+      }
       buildExtraIdx(); imageDirty = true;
     }
     if (genderOn() && !gender) {
@@ -324,8 +479,10 @@ function prepare() {
   const dx = Math.floor((S - nw) / 2), dy = Math.floor((S - nh) / 2);
   pctx.fillStyle = 'rgb(114,114,114)'; pctx.fillRect(0, 0, S, S);
   pctx.drawImage(source.el, dx, dy, nw, nh);
-  const d = pctx.getImageData(0, 0, S, S).data, A = S * S;
-  for (let i = 0, j = 0; i < A; i++, j += 4) { inBuf[i] = d[j] / 255; inBuf[i + A] = d[j + 1] / 255; inBuf[i + 2 * A] = d[j + 2] / 255; }
+  if (!det.tf || (extra && !extra.tf)) {
+    const d = pctx.getImageData(0, 0, S, S).data, A = S * S;
+    for (let i = 0, j = 0; i < A; i++, j += 4) { inBuf[i] = d[j] / 255; inBuf[i + A] = d[j + 1] / 255; inBuf[i + 2 * A] = d[j + 2] / 255; }
+  }
   return {r, dx, dy, w, h, thumb: source.kind === 'image' ? null : grabThumb()};
 }
 function iou(a, b) {
@@ -343,6 +500,7 @@ const thrShift = () => (0.5 - settings.sens) * 0.36; // slider 0..1, 0.5 = model
 const toSrc = (g, x1, y1, x2, y2) => [Math.max(0, (x1 - g.dx) / g.r), Math.max(0, (y1 - g.dy) / g.r), Math.min(g.w, (x2 - g.dx) / g.r), Math.min(g.h, (y2 - g.dy) / g.r)];
 let gpuRuns = 0;
 async function runMain(g) {
+  if (det.tf) return runMainTF(g);
   const t0 = performance.now();
   const out = await det.run({pixel_values: new ort.Tensor('float32', feed(inBuf), [1, 3, S, S])});
   const ms = performance.now() - t0; msEMA = msEMA ? msEMA * .8 + ms * .2 : ms;
@@ -362,6 +520,7 @@ async function runMain(g) {
   return nms(dets, 0.7);
 }
 async function runExtra(g) {
+  if (extra.tf) return runExtraTF(g);
   const t0 = performance.now();
   const out = await extra.run({images: new ort.Tensor('float32', feed(inBuf), [1, 3, S, S])});
   const ms = performance.now() - t0; xmsEMA = xmsEMA ? xmsEMA * .7 + ms * .3 : ms;
@@ -437,11 +596,11 @@ function updateTracks(dets, srcKind, now) {
     tracks.push({src: srcKind, label: d.label, group: d.group, votes: {[d.label]: d.score}, groups: {[d.label]: d.group}, box: d.box.slice(), score: d.score, hits: 1, seen: now, born: now, num: String(nextId.n % 1000).padStart(3, '0')});
   });
   const gap = 1000 / Math.max(fpsEMA || 3, 0.5);
-  const life = source && source.kind === 'image' ? 1e12 : srcKind === 'p' ? Math.min(1400, Math.max(600, gap * 2.5)) : Math.max(1500, extraEvery() * gap * 1.4);
+  const life = source && source.kind === 'image' ? 1e12 : srcKind === 'p' ? Math.min(2500, Math.max(600, gap * 2.5)) : Math.max(1500, extraEvery() * gap * 1.4);
   tracks = tracks.filter(t => t.src !== srcKind || now - t.seen < life);
 }
 // how many main-detector frames pass between extra-object checks
-function extraEvery() { if (!extra) return 1e9; if (extra.ep === 'webgpu') return 3; const gap = 1000 / Math.max(fpsEMA || 3, 0.5); return Math.max(3, Math.max(4500, xmsEMA * 6) / gap); }
+function extraEvery() { if (!extra) return 1e9; if (extra.ep === 'webgpu') return 3; if (extra.ep === 'webgl') return 4; const gap = 1000 / Math.max(fpsEMA || 3, 0.5); return Math.max(3, Math.max(4500, xmsEMA * 6) / gap); }
 function applyShift(dx, dy) { if (!dx && !dy) return; for (const t of tracks) { t.box[0] += dx; t.box[2] += dx; t.box[1] += dy; t.box[3] += dy; } }
 
 async function loop(now) {
@@ -460,7 +619,7 @@ async function loop(now) {
       const dets = await runMain(g);
       if (source !== src) { busy = false; return; } // switched camera/file mid-frame: throw this result away
       const now2 = performance.now();
-      const doExtra = extra && extraIdx.length && (source.kind === 'image' || (extra.ep === 'webgpu' ? cycles % 3 === 0 : now2 - lastExtra > Math.max(4500, xmsEMA * 6)));
+      const doExtra = extra && extraIdx.length && (source.kind === 'image' || (extra.ep === 'webgpu' ? cycles % 3 === 0 : extra.ep === 'webgl' ? cycles % 4 === 0 : now2 - lastExtra > Math.max(4500, xmsEMA * 6)));
       if (doExtra) lastExtra = now2;
       const xd = doExtra ? await runExtra(g) : null;
       if (source !== src) { busy = false; return; }
@@ -538,7 +697,7 @@ function draw(now) {
   const gap = 1000 / Math.max(fpsEMA || 3, 0.5);
   for (const t of tracks) {
     if (source.kind !== 'image' && t.hits < 2 && t.score < (t.src === 'p' ? 0.5 : 0.55)) continue; // one-frame flickers
-    const fade = t.src === 'p' ? Math.min(900, Math.max(400, gap * 1.5)) : Math.max(1100, extraEvery() * gap * 1.1);
+    const fade = t.src === 'p' ? Math.min(1800, Math.max(400, gap * 1.5)) : Math.max(1100, extraEvery() * gap * 1.1);
     const age = now - t.seen, alpha = source.kind === 'image' ? 1 : Math.max(0, Math.min(1, 1 - (age - fade) / 400));
     if (alpha > 0) live.push([t, alpha]);
   }
@@ -574,9 +733,9 @@ function draw(now) {
     const f = source.kind === 'image' ? 'STILL' : `${fpsEMA.toFixed(1)} FPS`;
     $('perf').innerHTML = '';
     const sp = document.createElement('span'); sp.className = paused ? '' : 'rec'; sp.textContent = paused ? 'PAUSED' : (source.kind === 'camera' ? 'REC' : 'FILE');
-    const eng = backend === 'WEBGPU' ? 'GPU' : `CPU×${ort?.env.wasm.numThreads || 1}`;
+    const eng = backend === 'WEBGPU' ? 'GPU' : backend === 'WEBGL' ? 'GPU·GL' : `CPU×${ort?.env.wasm.numThreads || 1}`;
     $('perf').append(sp, ` ${eng} // ${MODELS[modelKey].name} // ${f} // ${Math.round(msEMA)}MS`);
-    const note = status || (backend !== 'WEBGPU' && whyCpu ? whyCpu : '');
+    const note = status || (backend === 'WASM' ? (tfReason || whyCpu) : '');
     $('note').textContent = note;
     const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => (n > 1 ? `${k} ×${n}` : k));
     $('counts').textContent = `${MODE_NAMES[settings.mode].toUpperCase()} // IN VIEW ${String(shown.length).padStart(2, '0')}` + (list.length ? '\n' + list.join('\n') : '');
@@ -657,7 +816,7 @@ if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
   $('bCam').disabled = true; $('bCam').textContent = 'Camera needs an https link';
 }
 window.__oid = {get tracks() { return tracks; }, get backend() { return backend; }, get model() { return modelKey; }, get ms() { return msEMA; }, get xms() { return xmsEMA; }, get fps() { return fpsEMA; },
-  get extra() { return !!extra; }, get gms() { return gmsEMA; }, get coi() { return self.crossOriginIsolated; }, get threads() { return ort && ort.env.wasm.numThreads; }, get proxy() { return ort && ort.env.wasm.proxy; }, get gender() { return !!gender; }, get status() { return status; }, get why() { return whyCpu; }, get shift() { return shift; },
+  get extra() { return !!extra; }, get gms() { return gmsEMA; }, get coi() { return self.crossOriginIsolated; }, get threads() { return ort && ort.env.wasm.numThreads; }, get proxy() { return ort && ort.env.wasm.proxy; }, get gender() { return !!gender; }, get status() { return status; }, get why() { return whyCpu; }, get tfReason() { return tfReason; }, get useTf() { return useTf; }, get shift() { return shift; },
   names() { const {names, hide} = resolveNames(tracks); return tracks.filter(t => !hide.has(t)).map(t => ({name: names.get(t) || t.label, box: t.box.map(Math.round), score: +t.score.toFixed(2), src: t.src, gn: t.gn || 0})); },
   ensureModel, startCamera, estimateShift, loadExtras};
 }
