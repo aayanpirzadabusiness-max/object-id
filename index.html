@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a vehicle-mounted scanner HUD, terse and technical, like the reels it copies.
+/* VOICE: a scanner HUD, terse and technical, like the reels it copies.
    IDEA: the camera view is the whole page; everything else is a thin instrument layer on top.
    PICTURE: live video with bracketed boxes and tag labels drawn on a canvas.
    COLOUR and TYPE: near-black glass panels, white ink, one colour per object family, red for record. JetBrains Mono.
    LAYOUT: full-bleed video, status strip top, control dock bottom, settings as a bottom sheet. */
-:root{color-scheme:dark;--bg:#07090b;--glass:rgba(8,11,14,.72);--line:rgba(255,255,255,.16);--ink:#f3f5f7;--dim:#9aa4ad;--rec:#ff3b30;--veh:#38d6ff;--road:#ffc233;--place:#ff7a45;--ppl:#7dff8a;--nat:#9be564;--misc:#d7a9ff;
+:root{color-scheme:dark;--bg:#07090b;--glass:rgba(8,11,14,.72);--line:rgba(255,255,255,.16);--ink:#f3f5f7;--dim:#9aa4ad;--rec:#ff3b30;--acc:#38d6ff;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;overscroll-behavior:none}
@@ -50,15 +50,19 @@ button,input,select{font:inherit;color:inherit}
 </div>
 
 <style>
-#dock{position:fixed;left:0;right:0;bottom:0;padding:14px 12px calc(var(--sb) + 14px);display:flex;gap:10px;justify-content:center;background:linear-gradient(#0000,#000b)}
-.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:14px;cursor:pointer}
-.btn:focus-visible{outline:2px solid var(--veh);outline-offset:2px}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:14px 10px calc(var(--sb) + 14px);display:flex;gap:8px;justify-content:center;background:linear-gradient(#0000,#000b)}
+.btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:14px;cursor:pointer}
+#dock .btn{flex:0 1 auto;padding:0 13px;font-size:13px}
+.btn:focus-visible,.chip:focus-visible,.mini:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn.main{background:var(--ink);color:#000;border-color:var(--ink)}
 .btn[aria-pressed=true]{border-color:var(--rec);color:var(--rec)}
+.btn:disabled{opacity:.5}
+#bMode{border-color:var(--acc);color:var(--acc)}
 </style>
 <div id="dock" hidden>
   <button class="btn" id="bPause" aria-pressed="false">Pause</button>
-  <button class="btn" id="bSrc">Video file</button>
+  <button class="btn" id="bMode" aria-label="Switch mode">Room</button>
+  <button class="btn" id="bSrc">File</button>
   <button class="btn" id="bSet">Settings</button>
 </div>
 
@@ -67,32 +71,33 @@ button,input,select{font:inherit;color:inherit}
 #intro .card{width:min(100%,460px)}
 #intro h1{font-size:34px;line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
 #intro p{color:var(--dim);margin:0 0 14px;font-size:14px}
-.demo{position:relative;height:170px;margin:18px 0 22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#1b2733,#0b1016 60%,#151a1f)}
+.demo{position:relative;height:170px;margin:18px 0 22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#22303c,#121a22 70%,#1a1f24)}
 .demo svg{position:absolute;inset:0;width:100%;height:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row .btn{flex:1 1 160px}
 .note{font-size:12px;margin-top:16px;color:var(--dim);border-left:2px solid var(--rec);padding-left:10px}
 #load{margin-top:18px;font-size:12px;color:var(--dim)}
 #bar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;margin-top:6px}
-#bar i{display:block;height:100%;width:0;background:var(--veh);transition:width .2s}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #err{color:#ff8a80;font-size:13px;margin-top:12px;white-space:pre-wrap}
 </style>
 <div id="intro">
   <div class="card">
     <h1>Live object ID</h1>
-    <p>Point your camera at the street. Street lights, cars, road signs, petrol stations and more get boxed and labelled as they appear.</p>
+    <p>Point your camera at your room or the street. Over 240 everyday things get boxed and labelled as they appear, from laptops, mugs and lamps to street lights and cars, and you can add your own words.</p>
     <div class="demo" aria-hidden="true">
       <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
-        <rect x="0" y="118" width="400" height="52" fill="#1e252c"/>
-        <rect x="52" y="30" width="6" height="92" fill="#3a4550"/><rect x="40" y="26" width="26" height="8" rx="3" fill="#56636f"/><circle cx="53" cy="36" r="10" fill="#ffd27a" opacity=".35"/>
-        <rect x="250" y="52" width="120" height="66" fill="#2a333c"/><rect x="242" y="44" width="136" height="12" fill="#ff7a45" opacity=".85"/>
-        <rect x="140" y="92" width="88" height="32" rx="9" fill="#5b6977"/><rect x="152" y="80" width="58" height="20" rx="7" fill="#6e7d8b"/><circle cx="158" cy="124" r="8" fill="#111"/><circle cx="210" cy="124" r="8" fill="#111"/>
-        <g fill="none" stroke-width="2"><path d="M34 20h8M34 20v8M76 20h-8M76 20v8M34 128h8M34 128v-8M76 128h-8M76 128v-8" stroke="#ffc233"/>
-        <path d="M134 74h8M134 74v8M234 74h-8M234 74v8M134 134h8M134 134v-8M234 134h-8M234 134v-8" stroke="#38d6ff"/>
-        <path d="M236 38h8M236 38v8M384 38h-8M384 38v8M236 122h8M236 122v-8M384 122h-8M384 122v-8" stroke="#ff7a45"/></g>
-        <g font-family="JetBrains Mono,monospace" font-size="9" font-weight="800"><rect x="34" y="6" width="84" height="13" fill="#ffc233"/><text x="37" y="16" fill="#000">STREET LIGHT</text>
-        <rect x="134" y="60" width="30" height="13" fill="#38d6ff"/><text x="137" y="70" fill="#000">CAR</text>
-        <rect x="236" y="24" width="96" height="13" fill="#ff7a45"/><text x="239" y="34" fill="#000">PETROL STATION</text></g>
+        <rect x="0" y="126" width="400" height="44" fill="#2a2420"/>
+        <rect x="150" y="96" width="170" height="8" fill="#6b5240"/><rect x="160" y="104" width="6" height="30" fill="#4d3a2d"/><rect x="304" y="104" width="6" height="30" fill="#4d3a2d"/>
+        <path d="M196 92h58l6-30h-70z" fill="#55636f"/><rect x="186" y="92" width="80" height="5" rx="2" fill="#8794a0"/><rect x="198" y="66" width="54" height="22" fill="#9fd3ff" opacity=".35"/>
+        <rect x="58" y="40" width="4" height="86" fill="#5c6670"/><path d="M44 40h32l-6-18H50z" fill="#ffd27a" opacity=".8"/><rect x="48" y="124" width="24" height="5" rx="2" fill="#5c6670"/>
+        <rect x="336" y="104" width="22" height="22" rx="3" fill="#a0603a"/><circle cx="347" cy="92" r="14" fill="#4f9a55"/><circle cx="339" cy="84" r="9" fill="#5fb867"/>
+        <g fill="none" stroke-width="2"><path d="M38 14h8M38 14v8M82 14h-8M82 14v8M38 132h8M38 132v-8M82 132h-8M82 132v-8" stroke="#ffb547"/>
+        <path d="M180 56h8M180 56v8M270 56h-8M270 56v8M180 102h8M180 102v-8M270 102h-8M270 102v-8" stroke="#38d6ff"/>
+        <path d="M326 72h8M326 72v8M368 72h-8M368 72v8M326 130h8M326 130v-8M368 130h-8M368 130v-8" stroke="#ffb547"/></g>
+        <g font-family="JetBrains Mono,monospace" font-size="9" font-weight="800"><rect x="38" y="0" width="34" height="13" fill="#ffb547"/><text x="41" y="10" fill="#000">LAMP</text>
+        <rect x="180" y="42" width="46" height="13" fill="#38d6ff"/><text x="183" y="52" fill="#000">LAPTOP</text>
+        <rect x="326" y="58" width="40" height="13" fill="#ffb547"/><text x="329" y="68" fill="#000">PLANT</text></g>
       </svg>
     </div>
     <div class="row">
@@ -107,24 +112,39 @@ button,input,select{font:inherit;color:inherit}
 </div>
 
 <style>
-#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#0c1014f2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(var(--sb) + 18px);transform:translateY(105%);transition:transform .25s ease}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:#0c1014f5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(var(--sb) + 18px);transform:translateY(105%);transition:transform .25s ease}
 #sheet.open{transform:none}
 #sheet h2{font-size:16px;margin:0;font-weight:800}
-.sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;position:sticky;top:-16px;background:#0c1014;padding:8px 0;z-index:1}
 .lbl{font-size:12px;color:var(--dim);margin:16px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#ffffff08;font-size:12px;font-weight:600;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-height:44px;border:0;background:none;font-size:13px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#000;font-weight:800}
-input[type=range]{width:100%;accent-color:var(--veh);height:32px}
+.add{display:flex;gap:8px}
+.txt{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;padding:0 12px;font-size:16px}
+.txt:focus{outline:2px solid var(--acc);outline-offset:1px}
+#addStatus{font-size:12px;color:var(--dim);margin:8px 0 0;min-height:1em}
+.grp{margin-top:14px}
+.grp-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin-bottom:8px}
+.grp-note{font-size:11px;color:#ffb3a8;margin:-4px 0 8px}
+.mini{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;font-size:11px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:#ffffff08;font-size:12px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}
+.chip-x{min-height:38px;min-width:38px;margin-left:-6px;border-radius:19px;border:1px solid var(--line);background:none;font-size:16px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .sl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings">
   <div class="sh-head"><h2>Settings</h2><button class="btn" id="bClose">Done</button></div>
-  <div class="lbl">What to look for</div>
-  <div class="chips" id="chips"></div>
+  <div class="lbl">Mode</div>
+  <div class="seg" id="modeSeg"><button data-m="room">Room</button><button data-m="street">Street</button><button data-m="all">All</button><button data-m="mine">Mine</button></div>
+  <div class="lbl">Look for something else (separate with commas)</div>
+  <div class="add"><input class="txt" id="addInput" type="text" placeholder="e.g. PS5 controller, vape, rubik's cube" autocomplete="off" enterkeyhint="done"><button class="btn" id="addBtn">Add</button></div>
+  <p id="addStatus">Your words are added to every mode. Mine mode looks for only your words, which makes them much easier to spot. The first word needs a one-time 65 MB download.</p>
+  <div class="lbl">What it looks for</div>
+  <input class="txt" id="filter" type="search" placeholder="Filter the list" autocomplete="off" style="width:100%">
+  <div id="groups"></div>
   <div class="lbl">Detail (higher is sharper but slower)</div>
   <div class="seg" id="seg"><button data-s="320">Fast</button><button data-s="416">Balanced</button><button data-s="512">Sharp</button><button data-s="640">Max</button></div>
   <div class="lbl">Sensitivity</div>
@@ -132,6 +152,6 @@ input[type=range]{width:100%;accent-color:var(--veh);height:32px}
   <div class="sl"><span>More boxes</span><span id="sensV"></span><span>Only sure ones</span></div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
