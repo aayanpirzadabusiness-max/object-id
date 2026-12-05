@@ -7,7 +7,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Live Object ID</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+<script>
+// Turn on multi-core processing: GitHub Pages can't send the needed headers, so a tiny service worker adds them, then the page reloads once.
+(function () {
+  var safe = false; try { safe = localStorage.getItem('oid3.safe') === 'true'; } catch (e) {}
+  if (safe && navigator.serviceWorker) { navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); if (window.crossOriginIsolated) location.reload(); }); return; }
+  if (window.crossOriginIsolated || !('serviceWorker' in navigator) || !window.isSecureContext || /[?&]nocoi/.test(location.search)) return;
+  navigator.serviceWorker.register('coi-sw.js').then(function () {
+    if (sessionStorage.getItem('coiTried')) return;
+    var go = function () { sessionStorage.setItem('coiTried', '1'); location.reload(); };
+    if (navigator.serviceWorker.controller) go(); else navigator.serviceWorker.ready.then(go);
+  }).catch(function () {});
+})();
+</script>
 <style>
 /* VOICE: a scanner HUD, terse and technical, like the reels it copies.
    IDEA: the camera view is the whole page; everything else is a thin instrument layer on top.
@@ -43,9 +56,10 @@ button,input,select{font:inherit;color:inherit}
 .rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rec);margin-right:5px;vertical-align:1px;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 #counts{text-align:right;white-space:pre}
+.dimn{color:#ffd27a}
 </style>
 <div id="top" hidden>
-  <div><b>OBJECT ID // LIVE</b><br><span id="clock">--:--:--</span><br><span id="perf">LOADING</span></div>
+  <div><b>OBJECT ID // LIVE</b><br><span id="clock">--:--:--</span><br><span id="perf">LOADING</span><br><span id="note" class="dimn"></span></div>
   <div id="counts"></div>
 </div>
 
@@ -61,7 +75,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <div id="dock" hidden>
   <button class="btn" id="bPause" aria-pressed="false">Pause</button>
-  <button class="btn" id="bMode" aria-label="Switch mode">Room</button>
+  <button class="btn" id="bMode" aria-label="Switch mode">Indoor</button>
   <button class="btn" id="bSrc">File</button>
   <button class="btn" id="bSet">Settings</button>
 </div>
@@ -84,7 +98,7 @@ button,input,select{font:inherit;color:inherit}
 <div id="intro">
   <div class="card">
     <h1>Live object ID</h1>
-    <p>Point your camera at your room or the street. Over 240 everyday things get boxed and labelled as they appear, from laptops, mugs and lamps to street lights and cars, and you can add your own words.</p>
+    <p>Point your camera at an office, a room, a kitchen or the street. Around 190 kinds of thing get boxed and labelled live: people, desks, monitors, keyboards, mice, printers, shelves, kettles, cars and more.</p>
     <div class="demo" aria-hidden="true">
       <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice">
         <rect x="0" y="126" width="400" height="44" fill="#2a2420"/>
@@ -105,9 +119,9 @@ button,input,select{font:inherit;color:inherit}
       <button class="btn" id="bFile">Open a video or photo</button>
     </div>
     <input type="file" id="file" accept="video/*,image/*" hidden>
-    <div id="load" hidden>Loading model <span id="loadTxt"></span><div id="bar"><i></i></div></div>
+    <div id="load" hidden>Loading the detector <span id="loadTxt"></span><div id="bar"><i></i></div></div>
     <div id="err" role="alert"></div>
-    <p class="note">Everything runs on this phone and nothing is uploaded. If you use it in a car, put the phone in a fixed mount and never hold it while driving.</p>
+    <p class="note">The first start downloads the AI models (about 50 to 130 MB, then they stay on the phone). Everything runs on this phone and nothing is uploaded. If you use it in a car, put the phone in a fixed mount and never hold it while driving.</p>
   </div>
 </div>
 
@@ -134,24 +148,28 @@ button,input,select{font:inherit;color:inherit}
 .chip-x{min-height:38px;min-width:38px;margin-left:-6px;border-radius:19px;border:1px solid var(--line);background:none;font-size:16px;cursor:pointer}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .sl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.hint{font-size:11px;color:var(--dim);margin:6px 0 0}
+.tog{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:12px;color:var(--dim);cursor:pointer}
+.tog b{color:var(--ink);font-size:13px}
+.tog input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings">
   <div class="sh-head"><h2>Settings</h2><button class="btn" id="bClose">Done</button></div>
   <div class="lbl">Mode</div>
-  <div class="seg" id="modeSeg"><button data-m="room">Room</button><button data-m="street">Street</button><button data-m="all">All</button><button data-m="mine">Mine</button></div>
-  <div class="lbl">Look for something else (separate with commas)</div>
-  <div class="add"><input class="txt" id="addInput" type="text" placeholder="e.g. PS5 controller, vape, rubik's cube" autocomplete="off" enterkeyhint="done"><button class="btn" id="addBtn">Add</button></div>
-  <p id="addStatus">Your words are added to every mode. Mine mode looks for only your words, which makes them much easier to spot. The first word needs a one-time 65 MB download.</p>
+  <div class="seg" id="modeSeg"><button data-m="indoor">Indoor</button><button data-m="street">Street</button><button data-m="all">All</button></div>
+  <div class="lbl">Detector</div>
+  <div class="seg" id="qSeg"><button data-q="auto">Auto</button><button data-q="fast">Fast</button><button data-q="accurate">Accurate</button></div>
+  <p class="hint">Auto uses Accurate when your phone's graphics chip can run it, and Fast otherwise.</p>
+  <label class="tog"><input type="checkbox" id="tExtras"><span><b>Extra office and home objects</b><br>Desks, shelves, printers, whiteboards, lamps, kettles, bins and about 100 more. Checked every few frames. 38 MB, downloaded once.</span></label>
+  <label class="tog"><input type="checkbox" id="tGender"><span><b>Guess man or woman</b><br>A guess from how someone looks, so it can be wrong. Shows "Person" when unsure. 57 MB, downloaded once.</span></label>
+  <div class="lbl">Sensitivity</div>
+  <input type="range" id="sens" min="0" max="1" step="0.05">
+  <div class="sl"><span>Only sure ones</span><span id="sensV"></span><span>More boxes</span></div>
   <div class="lbl">What it looks for</div>
   <input class="txt" id="filter" type="search" placeholder="Filter the list" autocomplete="off" style="width:100%">
   <div id="groups"></div>
-  <div class="lbl">Detail (higher is sharper but slower)</div>
-  <div class="seg" id="seg"><button data-s="320">Fast</button><button data-s="416">Balanced</button><button data-s="512">Sharp</button><button data-s="640">Max</button></div>
-  <div class="lbl">Sensitivity</div>
-  <input type="range" id="sens" min="0.12" max="0.6" step="0.01">
-  <div class="sl"><span>More boxes</span><span id="sensV"></span><span>Only sure ones</span></div>
 </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
