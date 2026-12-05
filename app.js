@@ -100,9 +100,10 @@ const store = {
 };
 const settings = {
   mode: store.get('mode', 'indoor'), quality: store.get('quality', 'auto'), sens: store.get('sens', 0.5),
-  extras: store.get('extras', true), gender: store.get('gender', true), off: new Set(store.get('off', []))
+  extras: store.get('extras', true), gender: store.get('gender', null), off: new Set(store.get('off', []))
 };
 const qs = new URLSearchParams(location.search);
+const genderOn = () => settings.gender === null ? !!gpuOk : settings.gender;
 
 /* ---------- helpers ---------- */
 function showErr(msg) { $('err').textContent = msg; }
@@ -186,7 +187,6 @@ function ensureModel() {
     if (!gpuOk && !qs.has('noproxy') && !store.get('safe', false)) ort.env.wasm.proxy = true;
     await loadDetector(wantModel());
     setLoad(1, 'ready');
-    loadExtras(); // extras + people model load in the background
   })().catch(e => {
     loading = null; $('load').hidden = true;
     // If the speed-up modes (several cores / background worker) are what failed, fall back to the simple mode on the next load.
@@ -219,7 +219,7 @@ function loadExtras() {
       extra = await makeSession(b, gpuOk);
       buildExtraIdx(); imageDirty = true;
     }
-    if (settings.gender && !gender) {
+    if (genderOn() && !gender) {
       status = 'DOWNLOADING PEOPLE MODEL';
       const b = await fetchCached(GENDER.url, GENDER.bytes, (p) => { status = `PEOPLE MODEL ${Math.round(p * 100)}%`; });
       gender = await makeSession(b, gpuOk); imageDirty = true;
@@ -406,7 +406,7 @@ async function guessGender(t) {
   t.gv = (t.gv || 0) + (pm - 0.5) * 2; t.gn = (t.gn || 0) + 1;
 }
 function personLabel(t) {
-  if (!settings.gender || !t.gn) return 'PERSON';
+  if (!genderOn() || !t.gn) return 'PERSON';
   const avg = t.gv / t.gn; // -1 woman .. +1 man
   if (t.gn >= 1 && Math.abs(avg) >= 0.6) return avg > 0 ? 'MAN' : 'WOMAN';
   return 'PERSON';
@@ -437,11 +437,11 @@ function updateTracks(dets, srcKind, now) {
     tracks.push({src: srcKind, label: d.label, group: d.group, votes: {[d.label]: d.score}, groups: {[d.label]: d.group}, box: d.box.slice(), score: d.score, hits: 1, seen: now, born: now, num: String(nextId.n % 1000).padStart(3, '0')});
   });
   const gap = 1000 / Math.max(fpsEMA || 3, 0.5);
-  const life = source && source.kind === 'image' ? 1e12 : srcKind === 'p' ? Math.max(600, gap * 2.5) : Math.max(1500, extraEvery() * gap * 1.4);
+  const life = source && source.kind === 'image' ? 1e12 : srcKind === 'p' ? Math.min(1400, Math.max(600, gap * 2.5)) : Math.max(1500, extraEvery() * gap * 1.4);
   tracks = tracks.filter(t => t.src !== srcKind || now - t.seen < life);
 }
 // how many main-detector frames pass between extra-object checks
-function extraEvery() { if (!extra) return 1e9; if (extra.ep === 'webgpu') return 3; const gap = 1000 / Math.max(fpsEMA || 3, 0.5); return Math.max(3, Math.max(2500, xmsEMA * 4) / gap); }
+function extraEvery() { if (!extra) return 1e9; if (extra.ep === 'webgpu') return 3; const gap = 1000 / Math.max(fpsEMA || 3, 0.5); return Math.max(3, Math.max(4500, xmsEMA * 6) / gap); }
 function applyShift(dx, dy) { if (!dx && !dy) return; for (const t of tracks) { t.box[0] += dx; t.box[2] += dx; t.box[1] += dy; t.box[3] += dy; } }
 
 async function loop(now) {
@@ -456,11 +456,14 @@ async function loop(now) {
   try {
     const g = prepare();
     if (g) {
+      const src = source;
       const dets = await runMain(g);
+      if (source !== src) { busy = false; return; } // switched camera/file mid-frame: throw this result away
       const now2 = performance.now();
-      const doExtra = extra && extraIdx.length && (source.kind === 'image' || (extra.ep === 'webgpu' ? cycles % 3 === 0 : now2 - lastExtra > Math.max(2500, xmsEMA * 4)));
+      const doExtra = extra && extraIdx.length && (source.kind === 'image' || (extra.ep === 'webgpu' ? cycles % 3 === 0 : now2 - lastExtra > Math.max(4500, xmsEMA * 6)));
       if (doExtra) lastExtra = now2;
       const xd = doExtra ? await runExtra(g) : null;
+      if (source !== src) { busy = false; return; }
       const t = performance.now();
       // move existing boxes into the new frame's position before matching them
       if (g.thumb && refThumb) {
@@ -472,11 +475,12 @@ async function loop(now) {
       updateTracks(dets, 'p', t);
       if (xd) updateTracks(xd, 'x', t);
       cycles++;
+      if (cycles === (gpuOk ? 2 : 12)) loadExtras(); // extras + people model load in the background once things are running
       const dt = t - (lastInfer || t); lastInfer = t;
       if (dt > 0 && source.kind !== 'image') fpsEMA = fpsEMA ? fpsEMA * .8 + (1000 / dt) * .2 : 1000 / dt;
-      if (gender && settings.gender) {
-        const gpu = gender.ep === 'webgpu', gap = gpu ? 150 : Math.max(2000, gmsEMA * 3);
-        const todo = tracks.filter(tr => tr.src === 'p' && tr.label === 'PERSON' && (tr.hits >= 2 || source.kind === 'image') && (tr.gn || 0) < (gpu ? 3 : 2) && tr.box[3] - tr.box[1] > 60).sort((a, b) => (a.gn || 0) - (b.gn || 0));
+      if (gender && genderOn()) {
+        const gpu = gender.ep === 'webgpu', gap = gpu ? 150 : Math.max(5000, gmsEMA * 5);
+        const todo = tracks.filter(tr => tr.src === 'p' && tr.label === 'PERSON' && (tr.hits >= 2 || source.kind === 'image') && (tr.gn || 0) < (gpu ? 3 : 1) && tr.box[3] - tr.box[1] > 60).sort((a, b) => (a.gn || 0) - (b.gn || 0));
         if (source.kind === 'image') { for (const tr of todo.slice(0, 8)) await guessGender(tr); }
         else if (todo.length && t - lastGender > gap) { lastGender = t; await guessGender(todo[0]); }
       }
@@ -534,7 +538,7 @@ function draw(now) {
   const gap = 1000 / Math.max(fpsEMA || 3, 0.5);
   for (const t of tracks) {
     if (source.kind !== 'image' && t.hits < 2 && t.score < (t.src === 'p' ? 0.5 : 0.55)) continue; // one-frame flickers
-    const fade = t.src === 'p' ? Math.max(400, gap * 1.5) : Math.max(1100, extraEvery() * gap * 1.1);
+    const fade = t.src === 'p' ? Math.min(900, Math.max(400, gap * 1.5)) : Math.max(1100, extraEvery() * gap * 1.1);
     const age = now - t.seen, alpha = source.kind === 'image' ? 1 : Math.max(0, Math.min(1, 1 - (age - fade) / 400));
     if (alpha > 0) live.push([t, alpha]);
   }
@@ -570,7 +574,7 @@ function draw(now) {
     const f = source.kind === 'image' ? 'STILL' : `${fpsEMA.toFixed(1)} FPS`;
     $('perf').innerHTML = '';
     const sp = document.createElement('span'); sp.className = paused ? '' : 'rec'; sp.textContent = paused ? 'PAUSED' : (source.kind === 'camera' ? 'REC' : 'FILE');
-    const eng = backend === 'WEBGPU' ? 'GPU' : 'CPU';
+    const eng = backend === 'WEBGPU' ? 'GPU' : `CPU×${ort?.env.wasm.numThreads || 1}`;
     $('perf').append(sp, ` ${eng} // ${MODELS[modelKey].name} // ${f} // ${Math.round(msEMA)}MS`);
     const note = status || (backend !== 'WEBGPU' && whyCpu ? whyCpu : '');
     $('note').textContent = note;
@@ -621,7 +625,7 @@ function syncUi() {
   $('bMode').textContent = MODE_NAMES[settings.mode];
   for (const b of $('modeSeg').children) b.setAttribute('aria-pressed', b.dataset.m === settings.mode);
   for (const b of $('qSeg').children) b.setAttribute('aria-pressed', b.dataset.q === settings.quality);
-  $('tExtras').checked = settings.extras; $('tGender').checked = settings.gender;
+  $('tExtras').checked = settings.extras; $('tGender').checked = genderOn();
   $('sens').value = settings.sens; $('sensV').textContent = settings.sens < 0.4 ? 'Strict' : settings.sens > 0.6 ? 'Loose' : 'Normal';
 }
 
